@@ -2,15 +2,15 @@ import sys
 import time
 
 import numpy as np
-from numpy.typing import NDArray
 from jaxtyping import UInt16
+from numpy.typing import NDArray
 
 from sudoku_rust import __version__, check, solve
 
 print(f"sudoku-rust ver.{__version__}")
 
 
-def print_sudoku(board: UInt16[NDArray, "9 9"]) -> None:
+def print_sudoku(board: UInt16[NDArray, "9 9"]) -> None:  # noqa: F722
     HORIZONTAL_LINE = "+-----+-----+-----+"
 
     for row in range(9):
