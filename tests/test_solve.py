@@ -54,7 +54,7 @@ def test_solve_invalid_input():
 
 def test_solve_invalid_dtype():
     filepath = "data/bad_2.csv"
-    x = np.loadtxt(filepath, delimiter=",").astype(np.uint32)
+    x = np.loadtxt(filepath, delimiter=",").astype(np.uint16)
 
     with pytest.raises(TypeError) as e:
         _ = solve(x)
