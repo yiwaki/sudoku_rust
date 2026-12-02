@@ -14,6 +14,7 @@ classifiers = [
 dynamic = ["version"]
 dependencies = [
     "ipykernel>=6.29.5",
+    "jaxtyping>=0.2.19",
     "jupyter>=1.1.1",
     "numpy>=1.24.4",
 ]

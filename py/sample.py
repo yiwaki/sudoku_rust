@@ -2,35 +2,37 @@ import sys
 import time
 
 import numpy as np
+from numpy.typing import NDArray
+from jaxtyping import UInt16
 
 from sudoku_rust import __version__, check, solve
 
 print(f"sudoku-rust ver.{__version__}")
 
 
-def print_sudoku(board):
+def print_sudoku(board: UInt16[NDArray, "9 9"]) -> None:
     HORIZONTAL_LINE = "+-----+-----+-----+"
 
-    for i in range(9):
+    for row in range(9):
         # 3行ごとに横線を表示
-        if i % 3 == 0:
+        if row % 3 == 0:
             print(HORIZONTAL_LINE)
 
         row_str = ""
-        for j in range(9):
+        for col in range(9):
             # 3列ごとに縦線を表示
-            if j % 3 == 0:
+            if col % 3 == 0:
                 row_str += "|"
             else:
                 row_str += " "
 
             # ブロック内の位置に応じてスペースを調整
-            if j == 0:
-                row_str += f"{board[i, j]}"
-            elif j % 3 == 2:
-                row_str += f"{board[i, j]}"
+            if col == 0:
+                row_str += f"{board[row, col]}"
+            elif col % 3 == 2:
+                row_str += f"{board[row, col]}"
             else:
-                row_str += f"{board[i, j]}"
+                row_str += f"{board[row, col]}"
 
         row_str += "|"
         print(row_str)
