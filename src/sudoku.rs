@@ -2,7 +2,7 @@ pub mod matrix;
 use matrix::{BLOCK_TYPES, NUM_OF_CELLS, bitmap};
 
 impl matrix::Matrix {
-    fn _prune_in_blocks_including(
+    fn prune_in_blocks_including(
         &self,
         pivot: matrix::Address,
         target_bit: bitmap::Bitmap,
@@ -28,7 +28,7 @@ impl matrix::Matrix {
         Some(x)
     }
 
-    fn _sudoku_solver(self, cell_no: usize) -> Option<Self> {
+    fn sudoku_solver(self, cell_no: usize) -> Option<Self> {
         //! cell_no is the index of the cell to be solved, in row-major order
         if cell_no >= NUM_OF_CELLS {
             return Some(self);
@@ -37,15 +37,15 @@ impl matrix::Matrix {
         let pivot = matrix::cell_no_to_addr(cell_no);
 
         bitmap::ForEachBit::new(self[pivot]).find_map(|target_bit| {
-            self._prune_in_blocks_including(pivot, target_bit)
-                .and_then(|pruned| pruned._sudoku_solver(cell_no + 1))
+            self.prune_in_blocks_including(pivot, target_bit)
+                .and_then(|pruned| pruned.sudoku_solver(cell_no + 1))
         })
     }
 
     pub fn solve(&self) -> Option<Self> {
         //! cell_no is the index of the cell to be solved, in row-major order
         self.int_to_bitmap()
-            ._sudoku_solver(0)
+            .sudoku_solver(0)
             .map(|solution| solution.bitmap_to_int())
     }
 
@@ -74,7 +74,7 @@ mod tests {
     use super::*;
     use chrono::Utc;
 
-    fn _check_problem_solution(problem: &matrix::Matrix, solution: &matrix::Matrix) -> bool {
+    fn check_problem_solution(problem: &matrix::Matrix, solution: &matrix::Matrix) -> bool {
         (0..matrix::NUM_OF_CELLS).all(|cell_no| {
             let address = matrix::cell_no_to_addr(cell_no);
             problem[address] == 0 || problem[address] == solution[address]
@@ -110,7 +110,7 @@ mod tests {
         let dt = (end - start).num_microseconds().unwrap() as f64 * 1E-6;
         println!("elapsed time: {:0.6}", dt);
 
-        assert!(_check_problem_solution(&x, &y));
+        assert!(check_problem_solution(&x, &y));
 
         assert!(!x.check());
 
@@ -135,7 +135,7 @@ mod tests {
         {
             let mut y = y.clone();
             y[(0, 2)] = y[(0, 3)];
-            assert!(!_check_problem_solution(&x, &y));
+            assert!(!check_problem_solution(&x, &y));
         }
     }
 }
