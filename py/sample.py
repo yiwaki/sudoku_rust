@@ -20,18 +20,7 @@ def print_sudoku(board: NDArray[np.uint16]) -> None:
         row_str = ""
         for col in range(9):
             # 3列ごとに縦線を表示
-            if col % 3 == 0:
-                row_str += "|"
-            else:
-                row_str += " "
-
-            # ブロック内の位置に応じてスペースを調整
-            if col == 0:
-                row_str += f"{board[row, col]}"
-            elif col % 3 == 2:
-                row_str += f"{board[row, col]}"
-            else:
-                row_str += f"{board[row, col]}"
+            row_str += f"|{board[row, col]}" if col % 3 == 0 else f" {board[row, col]}"
 
         row_str += "|"
         print(row_str)
