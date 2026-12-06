@@ -13,6 +13,8 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
+    "chrono>=1.0.2",
+    "crono>=0.1.8",
     "ipykernel>=7.4.0",
     "jupyter>=1.1.1",
     "numpy>=2.5.5",

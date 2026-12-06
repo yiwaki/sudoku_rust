@@ -59,10 +59,7 @@ def test_solve_invalid_dtype():
     with pytest.raises(TypeError) as e:
         _ = solve(x)
 
-    assert (
-        "argument 'problem': 'ndarray' object is not an instance of 'ndarray'"
-        in str(e.value)
-    )
+    assert "type mismatch:\n from=uint32, to=uint16" in str(e.value)
 
 
 def test_check_bad_result():

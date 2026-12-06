@@ -8,10 +8,10 @@ check:
 
 develop:
 	maturin develop --release
-	pytest -v
 
 test:
 	cargo test --lib -- --nocapture
+	pytest -v
 
 cover:
 	cargo llvm-cov --html --open --ignore-filename-regex lib.rs

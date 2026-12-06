@@ -34,16 +34,6 @@ pub type Address = (usize, usize);
 
 type MatrixBuffer = [[bitmap::Bitmap; MATRIX_SIZE]; MATRIX_SIZE];
 
-#[cfg(test)]
-pub fn display_matrix_buffer(x: &MatrixBuffer) {
-    for row in x {
-        for cell in row {
-            print!("{} ", cell);
-        }
-        println!();
-    }
-}
-
 #[derive(Clone, PartialEq)]
 pub struct Matrix {
     buffer: MatrixBuffer,
@@ -142,52 +132,5 @@ pub fn block_range(block_type: &Block, block_no: usize) -> (ops::Range<usize>, o
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cell_no_to_addr_test() {
-        assert_eq!(cell_no_to_addr(0), (0, 0));
-        assert_eq!(cell_no_to_addr(5), (0, 5));
-        assert_eq!(cell_no_to_addr(80), (8, 8));
-    }
-
-    #[test]
-    fn addr_to_block_no_test() {
-        let addr = (1, 2);
-        let block_no = addr_to_block_no(&Block::Row, addr);
-        assert_eq!(block_no, 1);
-
-        let block_no = addr_to_block_no(&Block::Column, addr);
-        assert_eq!(block_no, 2);
-
-        let block_no = addr_to_block_no(&Block::Square, addr);
-        assert_eq!(block_no, 0);
-    }
-
-    #[test]
-    fn block_range_test() {
-        let (row_range, col_range) = block_range(&Block::Row, 4);
-        assert_eq!(row_range, 4..5);
-        assert_eq!(col_range, 0..MATRIX_SIZE);
-
-        let (row_range, col_range) = block_range(&Block::Column, 4);
-        assert_eq!(row_range, 0..MATRIX_SIZE);
-        assert_eq!(col_range, 4..5);
-
-        let (row_range, col_range) = block_range(&Block::Square, 4);
-        assert_eq!(row_range, 3..6);
-        assert_eq!(col_range, 3..6);
-    }
-
-    #[test]
-    fn matrix_test() {
-        let matrix_buffer: MatrixBuffer = [[1, 2, 3, 4, 5, 6, 7, 8, 9]; 9];
-        display_matrix_buffer(&matrix_buffer);
-
-        let matrix: Matrix = matrix_buffer.into();
-        println!("{}", matrix);
-
-        assert_eq!(matrix_buffer, *matrix);
-    }
-}
+#[path = "../../tests/rust/matrix.rs"]
+mod tests;

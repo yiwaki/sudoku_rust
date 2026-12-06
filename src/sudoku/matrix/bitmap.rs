@@ -35,24 +35,5 @@ impl Iterator for ForEachBit {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn split_single_bit_test() {
-        let v = ForEachBit::new(0b000_000_000).next();
-        assert_eq!(v, None);
-
-        let mut bits = Vec::<Bitmap>::new();
-        for v in ForEachBit::new(0b100_100_101) {
-            bits.push(v);
-        }
-        assert_eq!(bits, [256, 32, 4, 1]);
-
-        let mut bits = Vec::<Bitmap>::new();
-        for v in ForEachBit::new(FULL_BIT) {
-            bits.push(v);
-        }
-        assert_eq!(bits, [256, 128, 64, 32, 16, 8, 4, 2, 1]);
-    }
-}
+#[path = "../../../tests/rust/bitmap.rs"]
+mod tests;
