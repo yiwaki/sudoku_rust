@@ -1,7 +1,7 @@
 clean:
 	cargo clean
 	uv cache clean
-	pytest --cache-clear
+	uv run pytest --cache-clear
 
 check:
 	cargo clippy
@@ -11,7 +11,7 @@ develop:
 
 test:
 	cargo test --lib -- --nocapture
-	pytest -v
+	uv run pytest -v
 
 cover:
 	cargo llvm-cov --html --open --ignore-filename-regex lib.rs
@@ -20,4 +20,4 @@ doc:
 	cargo doc --open
 
 sample:
-	python py/sample.py data/evil_2.csv
+	uv run python py/sample.py data/evil_2.csv
