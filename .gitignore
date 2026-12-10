@@ -71,4 +71,8 @@ docs/_build/
 # VSCode
 .vscode/
 
+# Jupyter Lab
+*.chat
+
+# etc
 *.xlsx
