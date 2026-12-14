@@ -2,41 +2,41 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Overview
+## 概要
 
-A Sudoku solver written in Rust and exposed to Python through PyO3 + rust-numpy, built with maturin and published to PyPI as `sudoku-rust`. The Python API is two functions, `solve(x)` and `check(x)`. Both take a 9×9 `np.uint16` array (0 = empty cell). `README.md` is the GitHub readme; `README_PYPI.md` is the PyPI long description (set in `pyproject.toml`).
+Rust で書いた数独ソルバーを PyO3 + rust-numpy で Python から使えるようにしたもの。maturin でビルドし、PyPI に `sudoku-rust` として公開している。Python API は `solve(x)` と `check(x)` の 2 つで、どちらも 9×9 の `np.uint16` 配列(0 = 空きマス)を受け取る。`README.md` は GitHub 用、`README_PYPI.md` は PyPI の説明文(`pyproject.toml` で指定)。
 
-## Commands
+## コマンド
 
-The environment is managed with `uv`; maturin and cargo-llvm-cov are installed by `make_env.ps1` / `make_env.sh`.
+環境は `uv` で管理する。maturin と cargo-llvm-cov は `make_env.ps1` / `make_env.sh` でインストールされる。
 
-- `make develop`: build the extension (`maturin develop --release`) into `.venv`. **Run this before the Python tests.** They import the installed module, so Rust changes don't reach Python until you rebuild.
-- `make test`: `cargo test --lib -- --nocapture`, then `uv run pytest -v`
+- `make develop`: 拡張モジュールをビルドして `.venv` に入れる(`maturin develop --release`)。**Python のテストの前に必ず実行すること。** テストはインストール済みのモジュールを import するので、再ビルドしないと Rust の変更が Python 側に反映されない。
+- `make test`: `cargo test --lib -- --nocapture` のあと `uv run pytest -v`
 - `make check`: `cargo clippy`
-- `make cover`: coverage HTML via `cargo llvm-cov` (excludes `lib.rs`)
+- `make cover`: `cargo llvm-cov` でカバレッジ HTML を作る(`lib.rs` は除外)
 - `make sample`: `uv run python py/sample.py data/evil_2.csv`
 
-Single tests:
-- Rust: `cargo test --lib solve_test -- --nocapture` (filter by test name)
-- Python: `uv run pytest tests/py/test_solve.py::test_solve_easy -v` (run from the repo root, because the tests load `data/*.csv` by relative path)
+テストを 1 つだけ実行する場合:
+- Rust: `cargo test --lib solve_test -- --nocapture`(テスト名で絞り込み)
+- Python: `uv run pytest tests/py/test_solve.py::test_solve_easy -v`(テストが `data/*.csv` を相対パスで読むので、リポジトリのルートで実行する)
 
-Python lint/format: `uv run ruff check` / `uv run ruff format`. `ruff.toml` takes precedence over the `[tool.ruff]` section in `pyproject.toml`, so edit `ruff.toml` to change lint settings.
+Python の lint / format: `uv run ruff check` / `uv run ruff format`。`ruff.toml` が `pyproject.toml` の `[tool.ruff]` より優先されるので、lint 設定を変えるときは `ruff.toml` を編集する。
 
-## Architecture
+## アーキテクチャ
 
-- `src/lib.rs`: the PyO3 boundary only. It checks that the input shape is 9×9, converts `ArrayView2<u16>` ↔ `Matrix`, and maps a `None` result to `ValueError("No solution found")`. It also sets `__version__` from `CARGO_PKG_VERSION`. Type stubs are in `sudoku_rust/sudoku_rust.pyi`; keep them in sync when you change the Python API.
-- `src/sudoku/matrix.rs`: `Matrix`, a wrapper around `[[u16; 9]; 9]` indexed by `(row, col)` `Address`. It also holds the geometry helpers (`cell_no_to_addr`, `addr_to_block_no`, `block_range` for the Row/Column/Square block types; the header comment shows the numbering). It converts between integer form (digits 1–9) and bitmap form.
-- `src/sudoku/matrix/bitmap.rs`: candidate sets as 9-bit `u16` bitmaps (`FULL_BIT` = all candidates). `ForEachBit` iterates set bits from high to low.
-- `src/sudoku.rs`: the solver. `solve()` converts to bitmap form, then `sudoku_solver(cell_no)` runs depth-first backtracking over cells in row-major order. For each candidate bit, `prune_in_blocks_including` clones the matrix, fixes the cell, and clears that bit from its row, column and square peers. A branch fails (`None`) as soon as a peer runs out of candidates. `check()` validates a completed grid.
+- `src/lib.rs`: PyO3 との境界だけを担当する。入力が 9×9 か確認し、`ArrayView2<u16>` と `Matrix` を相互変換し、結果が `None` のときは `ValueError("No solution found")` にする。`__version__` も `CARGO_PKG_VERSION` から設定している。型スタブは `sudoku_rust/sudoku_rust.pyi` にあり、Python API を変えたら合わせて更新する。
+- `src/sudoku/matrix.rs`: `Matrix` は `[[u16; 9]; 9]` のラッパーで、`(row, col)` の `Address` でアクセスする。盤面の位置計算のヘルパー(`cell_no_to_addr`、`addr_to_block_no`、Row/Column/Square 各ブロック用の `block_range`。番号の振り方は冒頭のコメントにある)と、整数形式(数字 1〜9)とビットマップ形式の相互変換もここにある。
+- `src/sudoku/matrix/bitmap.rs`: 候補の集合を 9 ビットの `u16` ビットマップで表す(`FULL_BIT` = 全候補)。`ForEachBit` は立っているビットを上位から順に返す。
+- `src/sudoku.rs`: ソルバー本体。`solve()` でビットマップ形式に変換し、`sudoku_solver(cell_no)` がマスを行優先の順に深さ優先でバックトラックする。候補ビットごとに `prune_in_blocks_including` が盤面を複製してそのマスを確定させ、同じ行・列・3×3 ブロックの他のマスからそのビットを消す。候補が無くなるマスが出た時点でその枝は失敗(`None`)になる。`check()` は完成した盤面が正しいか判定する。
 
-The code favors a functional, iterator-heavy style (`try_for_each`, `find_map`, `Option` chaining) over explicit loops and mutation.
+コードは明示的なループや変更よりも、イテレータ中心の関数型スタイル(`try_for_each`、`find_map`、`Option` のチェーン)で書かれている。
 
-### Test layout
+### テストの構成
 
-Rust unit tests live in `tests/rust/*.rs`, but they are **not** Cargo integration tests. Each source file pulls one in as a child module with `#[cfg(test)] #[path = "../tests/rust/<name>.rs"] mod tests;`, so the tests can reach private items through `use super::*`. To add Rust tests, put them in the matching file. The crate is `cdylib`-only, so run them with `cargo test --lib`.
+Rust のユニットテストは `tests/rust/*.rs` にあるが、Cargo の統合テストでは**ない**。各ソースファイルが `#[cfg(test)] #[path = "../tests/rust/<name>.rs"] mod tests;` で子モジュールとして取り込んでいるので、テストから `use super::*` で非公開の要素にアクセスできる。Rust のテストを追加するときは対応するファイルに書く。crate は `cdylib` のみなので、`cargo test --lib` で実行する。
 
-Python tests (`tests/py/`) solve the puzzles in `data/*.csv`. They also cover the error paths: `bad_1.csv` has no solution (`ValueError: No solution found`), `bad_2.csv` is not 9×9 (`ValueError` about the shape), and a non-`uint16` dtype raises `TypeError`.
+Python のテスト(`tests/py/`)は `data/*.csv` の問題を解く。エラー時の動作もテストしている: `bad_1.csv` は解が無い(`ValueError: No solution found`)、`bad_2.csv` は 9×9 でない(形状についての `ValueError`)、dtype が `uint16` 以外だと `TypeError` になる。
 
-## CI / release
+## CI / リリース
 
-`.github/workflows/CI.yml` (maturin-action) builds wheels for many platforms on pushes to `main`/`master`, on PRs and on tags. Pushing a tag publishes to PyPI with `uv publish`. The package version comes from `Cargo.toml` (`dynamic = ["version"]` in `pyproject.toml`).
+`.github/workflows/CI.yml`(maturin-action)は、`main`/`master` への push、PR、タグのときに複数プラットフォーム向けの wheel をビルドする。タグを push すると `uv publish` で PyPI に公開される。パッケージのバージョンは `Cargo.toml` から取られる(`pyproject.toml` で `dynamic = ["version"]`)。
