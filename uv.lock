@@ -3129,6 +3129,11 @@ wheels = [
 name = "sudoku-rust"
 source = { editable = "." }
 dependencies = [
+    { name = "numpy" },
+]
+
+[package.dev-dependencies]
+dev = [
     { name = "chrono" },
     { name = "crono" },
     { name = "ipykernel" },
@@ -3138,17 +3143,15 @@ dependencies = [
     { name = "jupyterlab-git" },
     { name = "jupyterlab-language-pack-ja-jp" },
     { name = "nbstripout" },
-    { name = "numpy" },
-]
-
-[package.dev-dependencies]
-dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
 
 [package.metadata]
-requires-dist = [
+requires-dist = [{ name = "numpy", specifier = ">=2.5.5" }]
+
+[package.metadata.requires-dev]
+dev = [
     { name = "chrono", specifier = ">=1.0.2" },
     { name = "crono", specifier = ">=0.1.8" },
     { name = "ipykernel", specifier = ">=7.4.0" },
@@ -3158,11 +3161,6 @@ requires-dist = [
     { name = "jupyterlab-git", specifier = ">=0.55.0" },
     { name = "jupyterlab-language-pack-ja-jp", specifier = ">=4.5.post3" },
     { name = "nbstripout", specifier = ">=0.9.2" },
-    { name = "numpy", specifier = ">=2.5.5" },
-]
-
-[package.metadata.requires-dev]
-dev = [
     { name = "pytest", specifier = ">=8.3.5" },
     { name = "ruff", specifier = ">=0.11.7" },
 ]
