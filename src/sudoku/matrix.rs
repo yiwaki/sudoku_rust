@@ -131,6 +131,12 @@ pub fn block_range(block_type: &Block, block_no: usize) -> (ops::Range<usize>, o
     }
 }
 
+pub fn block_addrs(block_type: &Block, block_no: usize) -> impl Iterator<Item = Address> {
+    //! Addresses of all the cells in the block, in row-major order
+    let (row_range, col_range) = block_range(block_type, block_no);
+    row_range.flat_map(move |row| col_range.clone().map(move |col| (row, col)))
+}
+
 #[cfg(test)]
 #[path = "../../tests/rust/matrix.rs"]
 mod tests;

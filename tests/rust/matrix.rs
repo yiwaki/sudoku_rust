@@ -31,6 +31,25 @@ fn block_range_test() {
 }
 
 #[test]
+fn block_addrs_test() {
+    let addrs = block_addrs(&Block::Square, 5).collect::<Vec<Address>>();
+    assert_eq!(
+        addrs,
+        [
+            (3, 6),
+            (3, 7),
+            (3, 8),
+            (4, 6),
+            (4, 7),
+            (4, 8),
+            (5, 6),
+            (5, 7),
+            (5, 8)
+        ]
+    );
+}
+
+#[test]
 fn matrix_test() {
     let matrix_buffer: MatrixBuffer = [[1, 2, 3, 4, 5, 6, 7, 8, 9]; 9];
     let matrix: Matrix = matrix_buffer.into();

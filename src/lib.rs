@@ -3,6 +3,7 @@ use numpy::{IntoPyArray, PyArray2, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::types::{PyModule, PyModuleMethods};
 use pyo3::{Bound, PyResult, Python, pyfunction, pymodule, wrap_pyfunction};
+use std::array;
 
 mod sudoku;
 use sudoku::matrix::bitmap::Bitmap;
@@ -11,10 +12,7 @@ use sudoku::matrix::{MATRIX_SIZE, Matrix};
 // implement Into<&ArrayView2<'_, Bitmap>> for Matrix automatically
 impl From<&ArrayView2<'_, Bitmap>> for Matrix {
     fn from(x: &ArrayView2<Bitmap>) -> Self {
-        let mut it = x.iter();
-        [(); MATRIX_SIZE]
-            .map(|()| [(); MATRIX_SIZE].map(|()| *it.next().unwrap()))
-            .into()
+        array::from_fn(|row| array::from_fn(|col| x[[row, col]])).into()
     }
 }
 
@@ -24,38 +22,32 @@ impl Matrix {
     }
 }
 
+fn to_matrix(x: &PyReadonlyArray2<Bitmap>) -> PyResult<Matrix> {
+    //! Convert the input array to a matrix, or raise ValueError if its shape is wrong.
+    (x.shape() == [MATRIX_SIZE, MATRIX_SIZE])
+        .then(|| Matrix::from(&x.as_array()))
+        .ok_or_else(|| {
+            PyValueError::new_err(format!(
+                "Input array must be of shape ({0}, {0})",
+                MATRIX_SIZE
+            ))
+        })
+}
+
 #[pyfunction(name = "solve")]
 fn wrap_solve<'py>(
     py: Python<'py>,
     problem: PyReadonlyArray2<Bitmap>,
 ) -> PyResult<Bound<'py, PyArray2<Bitmap>>> {
-    (problem.shape() == [MATRIX_SIZE, MATRIX_SIZE])
-        .then_some(problem)
-        .ok_or_else(|| {
-            PyValueError::new_err(format!(
-                "Input array must be of shape ({0}, {0})",
-                MATRIX_SIZE
-            ))
-        })
-        .and_then(|x| {
-            Matrix::from(&x.as_array())
-                .solve()
-                .ok_or_else(|| PyValueError::new_err("No solution found"))
-        })
+    to_matrix(&problem)?
+        .solve()
         .map(|solution| solution.into_ndarray().into_pyarray(py))
+        .ok_or_else(|| PyValueError::new_err("No solution found"))
 }
 
 #[pyfunction(name = "check")]
-fn wrap_check(_py: Python, solution: PyReadonlyArray2<Bitmap>) -> PyResult<bool> {
-    (solution.shape() == [MATRIX_SIZE, MATRIX_SIZE])
-        .then_some(solution)
-        .ok_or_else(|| {
-            PyValueError::new_err(format!(
-                "Input array must be of shape ({0}, {0})",
-                MATRIX_SIZE
-            ))
-        })
-        .map(|x| Matrix::from(&x.as_array()).check())
+fn wrap_check(solution: PyReadonlyArray2<Bitmap>) -> PyResult<bool> {
+    to_matrix(&solution).map(|x| x.check())
 }
 
 #[pymodule]

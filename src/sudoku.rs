@@ -14,10 +14,8 @@ impl matrix::Matrix {
 
         BLOCK_TYPES.iter().try_for_each(|block_type| {
             let block_no = matrix::addr_to_block_no(block_type, pivot);
-            let (row_range, col_range) = matrix::block_range(block_type, block_no);
 
-            row_range
-                .flat_map(|row| col_range.clone().map(move |col| (row, col)))
+            matrix::block_addrs(block_type, block_no)
                 .filter(|&addr| addr != pivot)
                 .try_for_each(|addr| {
                     x[addr] &= !target_bit;
@@ -43,7 +41,8 @@ impl matrix::Matrix {
     }
 
     pub fn solve(&self) -> Option<Self> {
-        //! cell_no is the index of the cell to be solved, in row-major order
+        //! Solve the puzzle given in integer form (0 = empty cell).
+        //! Returns None if it has no solution.
         self.int_to_bitmap()
             .sudoku_solver(0)
             .map(|solution| solution.bitmap_to_int())
@@ -53,19 +52,14 @@ impl matrix::Matrix {
         //! Check if the matrix is a valid solution of Sudoku.
         let x = self.int_to_bitmap();
 
-        BLOCK_TYPES.iter().all(|block_type| {
-            (0..matrix::MATRIX_SIZE).all(|block_no| {
-                let (row_range, col_range) = matrix::block_range(block_type, block_no);
-                let cells = row_range.flat_map(|row| col_range.clone().map(move |col| (row, col)));
-                if *block_type == matrix::Block::Row
-                    && cells.clone().any(|addr| x[addr].count_ones() > 1)
-                {
-                    return false;
-                }
-
-                cells.fold(0, |acc, addr| acc | x[addr]) == matrix::bitmap::FULL_BIT
+        // An empty cell becomes FULL_BIT, so it must be rejected before taking unions.
+        x.iter().flatten().all(|cell| cell.count_ones() == 1)
+            && BLOCK_TYPES.iter().all(|block_type| {
+                (0..matrix::MATRIX_SIZE).all(|block_no| {
+                    matrix::block_addrs(block_type, block_no).fold(0, |acc, addr| acc | x[addr])
+                        == bitmap::FULL_BIT
+                })
             })
-        })
     }
 }
 
