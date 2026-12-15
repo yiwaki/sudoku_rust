@@ -39,4 +39,4 @@ Python のテスト(`tests/py/`)は `data/*.csv` の問題を解く。エラー�
 
 ## CI / リリース
 
-`.github/workflows/CI.yml`(maturin-action)は、`main`/`master`/`develop` への push、PR、タグのときに複数プラットフォーム向けの wheel をビルドする。タグを push すると `uv publish` で PyPI に公開される。パッケージのバージョンは `Cargo.toml` から取られる(`pyproject.toml` で `dynamic = ["version"]`)。
+`.github/workflows/CI.yml`(maturin-action)は、`main`/`master`/`develop` への push、PR、タグのときに Rust と Python のテスト(`test` ジョブ。Linux/Windows/macOS)を実行し、複数プラットフォーム向けの wheel をビルドする。タグを push すると、すべて成功した場合に `uv publish` で PyPI に公開される。`test` ジョブは NumPy の下限でもテストするので、`pyproject.toml` の下限を変えたら `CI.yml` も合わせる。パッケージのバージョンは `Cargo.toml` から取られる(`pyproject.toml` で `dynamic = ["version"]`)。
