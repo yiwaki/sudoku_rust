@@ -23,7 +23,8 @@ impl Matrix {
 }
 
 fn to_matrix(x: &PyReadonlyArray2<Bitmap>) -> PyResult<Matrix> {
-    //! Convert the input array to a matrix, or raise ValueError if its shape is wrong.
+    //! Convert the input array to a matrix, or raise ValueError if its shape
+    //! is wrong or it has a value other than 0-9.
     (x.shape() == [MATRIX_SIZE, MATRIX_SIZE])
         .then(|| Matrix::from(&x.as_array()))
         .ok_or_else(|| {
@@ -31,6 +32,19 @@ fn to_matrix(x: &PyReadonlyArray2<Bitmap>) -> PyResult<Matrix> {
                 "Input array must be of shape ({0}, {0})",
                 MATRIX_SIZE
             ))
+        })
+        .and_then(|matrix| {
+            matrix
+                .iter()
+                .flatten()
+                .all(|&cell| usize::from(cell) <= MATRIX_SIZE)
+                .then_some(matrix)
+                .ok_or_else(|| {
+                    PyValueError::new_err(format!(
+                        "Input values must be between 0 and {}",
+                        MATRIX_SIZE
+                    ))
+                })
         })
 }
 

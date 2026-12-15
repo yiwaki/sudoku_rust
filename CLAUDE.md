@@ -24,7 +24,7 @@ Python の lint / format: `uv run ruff check` / `uv run ruff format`。`ruff.tom
 
 ## アーキテクチャ
 
-- `src/lib.rs`: PyO3 との境界だけを担当する。入力が 9×9 か確認し、`ArrayView2<u16>` と `Matrix` を相互変換し、結果が `None` のときは `ValueError("No solution found")` にする。`__version__` も `CARGO_PKG_VERSION` から設定している。型スタブは `sudoku_rust/sudoku_rust.pyi` にあり、Python API を変えたら合わせて更新する。
+- `src/lib.rs`: PyO3 との境界だけを担当する。入力が 9×9 で値が 0〜9 か確認し(違えば `ValueError`)、`ArrayView2<u16>` と `Matrix` を相互変換し、結果が `None` のときは `ValueError("No solution found")` にする。`__version__` も `CARGO_PKG_VERSION` から設定している。型スタブは `sudoku_rust/sudoku_rust.pyi` にあり、Python API を変えたら合わせて更新する。
 - `src/sudoku/matrix.rs`: `Matrix` は `[[u16; 9]; 9]` のラッパーで、`(row, col)` の `Address` でアクセスする。盤面の位置計算のヘルパー(`cell_no_to_addr`、`addr_to_block_no`、Row/Column/Square 各ブロック用の `block_range`。番号の振り方は冒頭のコメントにある)と、整数形式(数字 1〜9)とビットマップ形式の相互変換もここにある。
 - `src/sudoku/matrix/bitmap.rs`: 候補の集合を 9 ビットの `u16` ビットマップで表す(`FULL_BIT` = 全候補)。`ForEachBit` は立っているビットを上位から順に返す。
 - `src/sudoku.rs`: ソルバー本体。`solve()` でビットマップ形式に変換し、`sudoku_solver(cell_no)` がマスを行優先の順に深さ優先でバックトラックする。候補ビットごとに `prune_in_blocks_including` が盤面を複製してそのマスを確定させ、同じ行・列・3×3 ブロックの他のマスからそのビットを消す。候補が無くなるマスが出た時点でその枝は失敗(`None`)になる。`check()` は完成した盤面が正しいか判定する。

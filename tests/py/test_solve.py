@@ -76,3 +76,16 @@ def test_check_invalid_data():
         assert not check(x)
 
     assert "Input array must be of shape (9, 9)" in str(e.value)
+
+
+@pytest.mark.parametrize("func", [solve, check])
+@pytest.mark.parametrize("value", [10, 17, 65535])
+def test_out_of_range_value(func, value):
+    filepath = "data/easy.csv"
+    x = solve(np.loadtxt(filepath, delimiter=",").astype(np.uint16))
+    x[0, 0] = value  # the original value is 1, which 17 used to be taken for
+
+    with pytest.raises(ValueError) as e:
+        _ = func(x)
+
+    assert "Input values must be between 0 and 9" in str(e.value)
