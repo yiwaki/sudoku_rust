@@ -13,7 +13,7 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "numpy>=2.5.5",
+    "numpy>=1.26.0",
 ]
 
 [dependency-groups]
