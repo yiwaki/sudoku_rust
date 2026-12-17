@@ -28,6 +28,10 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ['3.12', '3.14']
         numpy: [numpy]
+        exclude:
+          # macOS のランナーは混雑で割り当てられないことがあるので、1 つに絞る
+          - os: macos-latest
+            python: '3.12'
         include:
           # pyproject.toml の NumPy の下限。下限を変えたらここも変える
           - os: ubuntu-latest
