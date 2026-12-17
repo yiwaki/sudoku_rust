@@ -10,7 +10,7 @@ pip install sudoku-rust
 
 ## Sample Python code (sample.py)
 
-```Python:sample.py
+```python
 import sys
 import time
 
