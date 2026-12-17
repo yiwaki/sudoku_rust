@@ -1,6 +1,6 @@
 # sudoku-rust
 
-Python library to solve Sudoku puzzle written in Rust.
+A Python library, written in Rust, for solving Sudoku puzzles.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Python library to solve Sudoku puzzle written in Rust.
 pip install sudoku-rust
 ```
 
-## Sample Python Code (sample.py)
+## Sample Python code (sample.py)
 
 ```Python:sample.py
 import sys
@@ -48,7 +48,7 @@ assert np.all((x == y) == (x != 0)), "The solution is not consistent with the in
 assert check(y), "The solution is invalid."
 ```
 
-## Sample Data (easy.csv)
+## Sample data (easy.csv)
 
 ```easy.csv
 1,3,0,7,9,0,0,4,5
