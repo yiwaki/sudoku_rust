@@ -1,6 +1,7 @@
 use super::*;
 use chrono::Utc;
 
+/// Check if the solution is valid and keeps all the given digits of the problem.
 fn check_problem_solution(problem: &matrix::Matrix, solution: &matrix::Matrix) -> bool {
     (0..matrix::NUM_OF_CELLS).all(|cell_no| {
         let address = matrix::cell_no_to_addr(cell_no);
@@ -38,26 +39,31 @@ fn solve_test() {
     println!("elapsed time: {:0.6}", dt);
 
     assert!(check_problem_solution(&x, &y));
+    // An unsolved problem is not a valid solution.
     assert!(!x.check());
 
+    // A digit is repeated in a row.
     {
         let mut y = y.clone();
         y[(5, 2)] = y[(5, 3)];
         assert!(!y.check());
     }
 
+    // A digit is altered by setting its lowest bit.
     {
         let mut y = y.clone();
         y[(5, 2)] |= 1;
         assert!(!y.check());
     }
 
+    // A cell is empty.
     {
         let mut y = y.clone();
         y[(5, 2)] = 0;
         assert!(!y.check());
     }
 
+    // A given digit of the problem is overwritten.
     {
         let mut y = y.clone();
         y[(0, 2)] = y[(0, 3)];

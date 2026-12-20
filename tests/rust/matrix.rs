@@ -31,6 +31,7 @@ fn block_range_test() {
 }
 
 #[test]
+// Square 5 is the rightmost one in the middle row of squares.
 fn block_addrs_test() {
     let addrs = block_addrs(&Block::Square, 5).collect::<Vec<Address>>();
     assert_eq!(
@@ -50,6 +51,7 @@ fn block_addrs_test() {
 }
 
 #[test]
+// The buffer is preserved through `From` and `Deref`.
 fn matrix_test() {
     let matrix_buffer: MatrixBuffer = [[1, 2, 3, 4, 5, 6, 7, 8, 9]; 9];
     let matrix: Matrix = matrix_buffer.into();
