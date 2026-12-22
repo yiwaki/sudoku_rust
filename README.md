@@ -35,7 +35,8 @@ $ sudo yum install -y make
 - For Windows:
 
 ```PowerShell
-PS> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+PS> powershell -ExecutionPolicy ByPass `
+>>   -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
 - For macOS, Linux, or other Unix-like OS:
