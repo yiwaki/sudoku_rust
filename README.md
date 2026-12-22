@@ -9,25 +9,25 @@ For more information about Sudoku, see [Wikipedia](https://en.wikipedia.org/wiki
 - For Windows:
 
 ```PowerShell
-PS> winget install GnuWin32.Make
+winget install GnuWin32.Make
 ```
 
 - For macOS:
 
 ```macOS Terminal
-$ xcode-select --install
+xcode-select --install
 ```
 
 - For Debian/Ubuntu:
 
 ```Debian Terminal
-$ sudo apt install -y make
+sudo apt install -y make
 ```
 
 - For CentOS/Fedora:
 
 ```CentOS Terminal
-$ sudo yum install -y make
+sudo yum install -y make
 ```
 
 ## Install uv, a Python package and project manager
@@ -35,14 +35,14 @@ $ sudo yum install -y make
 - For Windows:
 
 ```PowerShell
-PS> powershell -ExecutionPolicy ByPass `
->>   -c "irm https://astral.sh/uv/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass `
+    -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
 - For macOS, Linux, or other Unix-like OS:
 
 ```macOS, Linux, or other Unix-like OS Terminal
-$ curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 ## Install Rust
@@ -50,13 +50,13 @@ $ curl -LsSf https://astral.sh/uv/install.sh | sh
 - For Windows:
 
 ```PowerShell
-PS> winget install Rustlang.Rustup
+winget install Rustlang.Rustup
 ```
 
 - For macOS, Linux, or other Unix-like OS:
 
 ```macOS, Linux, or other Unix-like OS terminal
-$ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
 ## Clone this repository
@@ -73,15 +73,15 @@ git clone https://github.com/yiwaki/sudoku_rust
 - For Windows:
 
 ```PowerShell
-PS> cd sudoku_rust
-PS> ./make_env.ps1
+cd sudoku_rust
+./make_env.ps1
 ```
 
 - For macOS, Linux, or other Unix-like OS:
 
 ```macOS, Linux, or other Unix-like OS terminal
-$ cd sudoku_rust
-$ source ./make_env.sh
+cd sudoku_rust
+source ./make_env.sh
 ```
 
 ## Build the module and run the sample puzzle
