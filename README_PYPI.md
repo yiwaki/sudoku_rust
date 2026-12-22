@@ -44,7 +44,9 @@ except Exception as e:
     print(f"Error: {e}", file=sys.stderr)
     exit(1)
 
-assert np.all((x == y) == (x != 0)), "The solution is not consistent with the input problem."
+assert np.all((x == y) == (x != 0)), (
+    "The solution is not consistent with the input problem."
+)
 assert check(y), "The solution is invalid."
 ```
 
